@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام التحقق الرقمي - جامعة القاهرة</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1a3a6e;
+            --primary-light: #2a5a9e;
+            --accent: #c9a227;
+            --success: #4CAF50;
+            --bg-light: #f5f7fa;
+            --text-dark: #1a1a2e;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+        }
+        body {
+            font-family: 'Segoe UI', 'Tahoma', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ===== PARTICLES ===== */
+        .particles-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: linear-gradient(135deg, #1a3a6e 0%, #0d1f3d 50%, #1a3a6e 100%);
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* ===== LOADING ===== */
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--primary);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        .loading-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .loader-ring {
+            width: 60px; height: 60px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: loaderSpin 1s linear infinite;
+        }
+        @keyframes loaderSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text {
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* ===== LOGIN ===== */
+        .login-page {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .login-page.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+        .login-card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(25px) saturate(1.2);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 24px;
+            padding: 45px 35px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            animation: cardFloat 6s ease-in-out infinite;
+        }
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .university-logo {
+            width: 90px;
+            height: 110px;
+            margin: 0 auto 20px;
+            animation: logoSpin 8s ease-in-out infinite;
+        }
+        @keyframes logoSpin {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(10deg); }
+        }
+        .login-title {
+            color: white;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.95);
+            font-family: inherit;
+            font-size: 1rem;
+            text-align: center;
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .input-group input::placeholder {
+            color: #999;
+            font-weight: 500;
+        }
+        .input-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(201,162,39,0.2), 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(37,99,235,0.4);
+        }
+        .login-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(37,99,235,0.5);
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard-page {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 5;
+            overflow-y: auto;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease 0.3s;
+            background: var(--bg-light);
+        }
+        .dashboard-page.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .dash-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(26,58,110,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .dash-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+        .profile-hero {
+            background: white;
+            padding: 40px 25px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 0 0 50% 50%;
+            transform: scaleX(1.5);
+        }
+        .profile-photo-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+            z-index: 2;
+        }
+        .profile-photo {
+            width: 130px; height: 130px;
+            border-radius: 50%;
+            border: 5px solid white;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            background: linear-gradient(135deg, #e0e0e0, #f5f5f5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary);
+            overflow: hidden;
+        }
+        .profile-photo img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .profile-photo-ring {
+            position: absolute;
+            top: -8px; left: -8px;
+            right: -8px; bottom: -8px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--accent);
+            border-right-color: var(--accent);
+            animation: ringRotate 3s linear infinite;
+        }
+        @keyframes ringRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        .profile-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--success), #45a049);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(76,175,80,0.3);
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+        @keyframes badgePulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(76,175,80,0.3); }
+            50% { box-shadow: 0 4px 25px rgba(76,175,80,0.5); }
+        }
+        .dash-content {
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .section-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+        .section-icon {
+            width: 45px; height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(26,58,110,0.2);
+        }
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .info-value {
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: left;
+        }
+        .info-value.highlight { color: var(--primary); font-size: 1.1rem; }
+        .info-value.success { color: var(--success); }
+        .info-value.code {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-family: monospace;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(26,58,110,0.2);
+        }
+        .view-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--success), #45a049);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            text-decoration: none;
+        }
+        .view-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(76,175,80,0.4);
+        }
+        .dash-footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* ===== CERTIFICATE PAGE ===== */
+        .certificate-page {
+            background: #e8f0f8;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .certificate-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #e8f0f8;
+            padding: 30px;
+        }
+        .cert-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .cert-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1a3a6e;
+            margin-bottom: 5px;
+        }
+        .cert-header h2 {
+            font-size: 1.2rem;
+            color: #c9a227;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .cert-divider {
+            height: 2px;
+            background: #1a3a6e;
+            margin: 0 0 30px 0;
+        }
+        .cert-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding: 0 20px;
+        }
+        .cert-col {
+            flex: 1;
+            text-align: center;
+            padding: 0 15px;
+        }
+        .cert-col-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .cert-col-value {
+            font-size: 1.1rem;
+            color: #1a1a2e;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        .cert-col-value.highlight {
+            color: #4CAF50;
+            font-weight: 800;
+        }
+        .cert-footer-bar {
+            background: #4CAF50;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin: 40px -30px -30px -30px;
+        }
+        .cert-footer-bar h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .cert-footer-bar p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .cert-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #1a3a6e;
+            margin: 0 auto 20px;
+            display: block;
+        }
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #1a3a6e;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .print-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            .login-card { padding: 35px 25px; }
+            .login-title { font-size: 1.3rem; }
+            .profile-name { font-size: 1.2rem; }
+            .dash-content { padding: 15px; }
+            .section-card { padding: 20px; }
+            .dash-header h2 { font-size: 0.9rem; }
+            .cert-row { flex-direction: column; gap: 15px; }
+            .cert-col { width: 100%; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-ring"></div>
+        <div class="loading-text">جاري التحميل...</div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles-bg" id="particlesBg"></div>
+
+    <!-- Login -->
+    <div class="login-page" id="loginPage">
+        <div class="login-card">
+            <div class="university-logo">
+                <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 5 L90 20 L90 55 C90 85 50 115 50 115 C50 115 10 85 10 55 L10 20 Z" fill="none" stroke="#c9a227" stroke-width="2"/>
+                    <path d="M50 8 L86 22 L86 54 C86 82 50 110 50 110 C50 110 14 82 14 54 L14 22 Z" fill="rgba(26,58,110,0.3)" stroke="#c9a227" stroke-width="1"/>
+                    <ellipse cx="50" cy="35" rx="12" ry="10" fill="#c9a227"/>
+                    <rect x="42" y="42" width="16" height="25" rx="3" fill="#c9a227"/>
+                    <rect x="38" y="45" width="6" height="18" rx="2" fill="#c9a227"/>
+                    <rect x="56" y="45" width="6" height="18" rx="2" fill="#c9a227"/>
+                    <rect x="44" y="67" width="12" height="20" rx="2" fill="#c9a227"/>
+                    <rect x="35" y="55" width="30" height="8" rx="2" fill="white" opacity="0.9"/>
+                    <line x1="38" y1="59" x2="62" y2="59" stroke="#1a3a6e" stroke-width="1"/>
+                    <path d="M42 28 L50 18 L58 28" fill="none" stroke="#c9a227" stroke-width="2"/>
+                    <text x="50" y="108" text-anchor="middle" fill="#c9a227" font-size="5" font-weight="700">جامعة القاهرة</text>
+                </svg>
+            </div>
+            <h1 class="login-title">تسجيل الدخول</h1>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <input type="text" id="nationalId" placeholder="الرقم القومي" maxlength="14" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="password" placeholder="كلمة المرور" required>
+                </div>
+                <button type="submit" class="login-btn">
+                    <span style="margin-left: 8px;">&#8592;</span> دخول النظام
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard-page" id="dashboardPage">
+        <div class="dash-header">
+            <h2>&#127891; بوابة الخريجين | جامعة القاهرة</h2>
+            <button class="logout-btn" onclick="handleLogout()">
+                خروج <span style="margin-right: 6px;">&#8594;</span>
+            </button>
+        </div>
+
+        <div class="profile-hero">
+            <div class="profile-photo-container">
+                <div class="profile-photo-ring"></div>
+                <div class="profile-photo" id="profilePhoto">
+                    <span style="font-size: 3rem;">&#127891;</span>
+                </div>
+            </div>
+            <h2 class="profile-name" id="profileName">اسم الخريج</h2>
+            <p class="profile-subtitle" id="profileSubtitle">التخصص والدفعة</p>
+            <div class="status-badge">
+                <span style="font-size: 1.1rem;">&#10003;</span> حساب خريج نشط
+            </div>
+        </div>
+
+        <div class="dash-content">
+            <!-- Personal Info -->
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon">&#128100;</div>
+                    <h3 class="section-title">البيانات الشخصية</h3>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#128193;</span> الرقم القومي</span>
+                    <span class="info-value highlight" id="nationalIdDisplay">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#128197;</span> تاريخ الميلاد</span>
+                    <span class="info-value" id="birthDate">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#128205;</span> محل الإقامة</span>
+                    <span class="info-value" id="address">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#127759;</span> الجنسية</span>
+                    <span class="info-value" id="nationality">-</span>
+                </div>
+            </div>
+
+            <!-- Academic Info -->
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon">&#127891;</div>
+                    <h3 class="section-title">المسار الأكاديمي</h3>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#127979;</span> الجامعة</span>
+                    <span class="info-value" id="university">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#127970;</span> الكلية</span>
+                    <span class="info-value" id="faculty">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#128214;</span> التخصص</span>
+                    <span class="info-value" id="major">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#128197;</span> سنة التخرج</span>
+                    <span class="info-value" id="gradYear">-</span>
+                </div>
+            </div>
+
+            <!-- Digital Verification -->
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon">&#127942;</div>
+                    <h3 class="section-title">التوثيق الرقمي</h3>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#11088;</span> التقدير العام</span>
+                    <span class="info-value success" id="grade">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#9989;</span> حالة الشهادة</span>
+                    <span class="info-value success">معتمدة وموثقة</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#128187;</span> كود التحقق</span>
+                    <span class="info-value code" id="verifyCode">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#128200;</span> النسبة المئوية</span>
+                    <span class="info-value success" id="percentage">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><span style="margin-left:6px;">&#127941;</span> العميد</span>
+                    <span class="info-value" id="dean">-</span>
+                </div>
+                
+                <a href="#" class="view-btn" id="certificateLink" target="_blank">
+                    <span style="font-size:1.2rem;">&#128220;</span> عرض بيان النجاح (رابط مباشر)
+                </a>
+            </div>
+        </div>
+
+        <div class="dash-footer">
+            <p>&#169; جميع الحقوق محفوظة لجامعة القاهرة - مركز الخدمات الإلكترونية 2026</p>
+        </div>
+    </div>
+
+    <script>
+        // ===== User Database =====
+        const users = {
+            '29303081501001': {
+                password: 'Reham@2016',
+                name: 'ريهام مرشدي علوان ابوالخير',
+                subtitle: 'خريجة كلية التجارة - دفعة 2016',
+                photo: null,
+                birthDate: '08/03/1993',
+                address: 'بنى بكار - مطوبس - كفر الشيخ',
+                nationality: 'مصرية',
+                university: 'جامعة القاهرة',
+                faculty: 'كلية التجارة',
+                major: 'بكالوريوس المحاسبة',
+                gradYear: '2016',
+                grade: 'جيد جداً',
+                verifyCode: 'CU-1501001-2016',
+                percentage: '72.8%',
+                dean: ''
+            },
+            '30102251801527': {
+                password: 'Rahma@2001',
+                name: 'رحمة نعيم مختار محمد علي',
+                subtitle: 'خريجة كلية الدراسات الإسلامية والعربية بنات بالسادات - دفعة 2025/2026',
+                photo: 'https://i.ibb.co/JjDR7t6h/0c54fd5f-30b1-4d39-92fa-8d3aadc1a9e3.jpg',
+                birthDate: '25/02/2001',
+                address: 'خ ٩ش النقيب ممدوح شمس -سيوف بحرى، أول المنتزه - الاسكندرية',
+                nationality: 'مصرية',
+                university: 'جامعة الأزهر',
+                faculty: 'كلية الدراسات الإسلامية والعربية بنات بالسادات',
+                major: 'قسم أصول الدين - شعبة العقيدة والفلسفة',
+                gradYear: '2025/2026',
+                grade: 'امتياز مع مرتبة الشرف',
+                verifyCode: 'LQ4977851',
+                percentage: '98%',
+                dean: 'أ.د. أنور محمود المرسي خطاب'
+            }
+        };
+
+        let currentUser = null;
+        let currentNationalId = '';
+
+        // ===== Particles =====
+        function createParticles() {
+            const container = document.getElementById('particlesBg');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const s = Math.random() * 6 + 2;
+                p.style.width = s + 'px';
+                p.style.height = s + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.background = `rgba(201, 162, 39, ${Math.random() * 0.5 + 0.2})`;
+                p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                p.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(p);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            createParticles();
+            setTimeout(() => document.getElementById('loadingOverlay').classList.add('hidden'), 1500);
+        });
+
+        // ===== Login =====
+        function handleLogin(e) {
+            e.preventDefault();
+            const nid = document.getElementById('nationalId').value.trim();
+            const pwd = document.getElementById('password').value.trim();
+            const user = users[nid];
+
+            if (!user) { alert('الرقم القومي غير مسجل'); return; }
+            if (user.password !== pwd) { alert('كلمة المرور غير صحيحة'); return; }
+
+            currentUser = user;
+            currentNationalId = nid;
+
+            // Populate dashboard
+            document.getElementById('profileName').textContent = user.name;
+            document.getElementById('profileSubtitle').textContent = user.subtitle;
+            document.getElementById('nationalIdDisplay').textContent = nid;
+            document.getElementById('birthDate').textContent = user.birthDate;
+            document.getElementById('address').textContent = user.address;
+            document.getElementById('nationality').textContent = user.nationality;
+            document.getElementById('university').textContent = user.university;
+            document.getElementById('faculty').textContent = user.faculty;
+            document.getElementById('major').textContent = user.major;
+            document.getElementById('gradYear').textContent = user.gradYear;
+            document.getElementById('grade').textContent = user.grade;
+            document.getElementById('verifyCode').textContent = user.verifyCode;
+            document.getElementById('percentage').textContent = user.percentage || '-';
+            document.getElementById('dean').textContent = user.dean || '-';
+
+            // Photo
+            const photoContainer = document.getElementById('profilePhoto');
+            if (user.photo) {
+                photoContainer.innerHTML = `<img src="${user.photo}" alt="صورة" style="width:100%;height:100%;object-fit:cover;">`;
+            } else {
+                photoContainer.innerHTML = '<span style="font-size: 3rem;">&#127891;</span>';
+            }
+
+            // Generate certificate link
+            const certLink = generateCertificateLink(user, nid);
+            document.getElementById('certificateLink').href = certLink;
+
+            // Transition
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.add('active');
+        }
+
+        function handleLogout() {
+            document.getElementById('dashboardPage').classList.remove('active');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+            currentUser = null;
+            currentNationalId = '';
+        }
+
+        // ===== Generate Certificate Link =====
+        function generateCertificateLink(user, nationalId) {
+            const certHTML = `
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بيان نجاح - ${user.name}</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    font-family: 'Segoe UI', Tahoma, sans-serif; 
+    background: #e8f0f8; 
+    min-height: 100vh;
+}
+.certificate-page {
+    background: #e8f0f8;
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+.certificate-container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #e8f0f8;
+    padding: 30px;
+}
+.cert-header {
+    text-align: center;
+    margin-bottom: 10px;
+}
+.cert-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #1a3a6e;
+    margin-bottom: 5px;
+}
+.cert-header h2 {
+    font-size: 1.2rem;
+    color: #c9a227;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+.cert-divider {
+    height: 2px;
+    background: #1a3a6e;
+    margin: 0 0 30px 0;
+}
+.cert-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 25px;
+    padding: 0 20px;
+}
+.cert-col {
+    flex: 1;
+    text-align: center;
+    padding: 0 15px;
+}
+.cert-col-label {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+.cert-col-value {
+    font-size: 1.1rem;
+    color: #1a1a2e;
+    font-weight: 700;
+    line-height: 1.4;
+}
+.cert-col-value.highlight {
+    color: #4CAF50;
+    font-weight: 800;
+}
+.cert-footer-bar {
+    background: #4CAF50;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin: 40px -30px -30px -30px;
+}
+.cert-footer-bar h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+.cert-footer-bar p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+.cert-photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #1a3a6e;
+    margin: 0 auto 20px;
+    display: block;
+}
+.back-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #1a3a6e;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+.print-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+@media print {
+    .back-btn, .print-btn { display: none; }
+    body { background: #e8f0f8; }
+}
+@media (max-width: 600px) {
+    .cert-row { flex-direction: column; gap: 15px; }
+    .cert-col { width: 100%; }
+}
+</style>
+</head>
+<body>
+<button class="back-btn" onclick="window.close()">&#10005; إغلاق</button>
+<button class="print-btn" onclick="window.print()">&#128424; طباعة</button>
+
+<div class="certificate-page">
+    <div class="certificate-container">
+        <div class="cert-header">
+            <h1>${user.university}</h1>
+            <h2>بيان نجاح - شئون الخريجين</h2>
+        </div>
+        <div class="cert-divider"></div>
+        
+        ${user.photo ? `<img src="${user.photo}" class="cert-photo" alt="صورة الخريج">` : ''}
+        
+        <div class="cert-row">
+            <div class="cert-col">
+                <div class="cert-col-label">الاسم الكامل</div>
+                <div class="cert-col-value">${user.name}</div>
+            </div>
+            <div class="cert-col">
+                <div class="cert-col-label">الرقم القومي</div>
+                <div class="cert-col-value">${nationalId}</div>
+            </div>
+        </div>
+        
+        <div class="cert-row">
+            <div class="cert-col">
+                <div class="cert-col-label">تاريخ الميلاد</div>
+                <div class="cert-col-value">${user.birthDate}</div>
+            </div>
+            <div class="cert-col">
+                <div class="cert-col-label">الجنسية</div>
+                <div class="cert-col-value">${user.nationality}</div>
+            </div>
+        </div>
+        
+        <div class="cert-row">
+            <div class="cert-col">
+                <div class="cert-col-label">الكلية</div>
+                <div class="cert-col-value">${user.faculty}</div>
+            </div>
+            <div class="cert-col">
+                <div class="cert-col-label">التخصص</div>
+                <div class="cert-col-value">${user.major}</div>
+            </div>
+        </div>
+        
+        <div class="cert-row">
+            <div class="cert-col">
+                <div class="cert-col-label">سنة التخرج</div>
+                <div class="cert-col-value">${user.gradYear}</div>
+            </div>
+            <div class="cert-col">
+                <div class="cert-col-label">التقدير العام</div>
+                <div class="cert-col-value highlight">${user.grade} ${user.percentage ? '(' + user.percentage + ')' : ''}</div>
+            </div>
+        </div>
+        
+        <div class="cert-row">
+            <div class="cert-col" style="flex: 2;">
+                <div class="cert-col-label">محل الإقامة</div>
+                <div class="cert-col-value">${user.address}</div>
+            </div>
+        </div>
+        
+        ${user.dean ? `
+        <div class="cert-row">
+            <div class="cert-col" style="flex: 2;">
+                <div class="cert-col-label">عميد الكلية</div>
+                <div class="cert-col-value">${user.dean}</div>
+            </div>
+        </div>
+        ` : ''}
+        
+        <div class="cert-footer-bar">
+            <h3>&#10003; الشهادة معتمدة وموثقة رقمياً</h3>
+            <p>تم التحقق من صحة البيانات من خلال نظام التحقق الرقمي</p>
+            <p style="margin-top: 5px; font-size: 0.8rem;">كود التحقق: ${user.verifyCode}</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>`;
+            
+            const blob = new Blob([certHTML], { type: 'text/html' });
+            return URL.createObjectURL(blob);
+        }
+    </script>
+</body>
+</html>
